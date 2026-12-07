@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+[x-cloak] { display: none !important; }
+
+/* Animations de la page d'accueil : légères (transform et opacité seulement), figées si l'utilisateur réduit les animations. */
+@keyframes monte { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes bat { from { transform: scaleY(1) rotate(0deg); } to { transform: scaleY(.3) rotate(-6deg); } }
+@keyframes flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes oscille { 0%, 100% { transform: rotateY(-9deg) rotateX(3deg); } 50% { transform: rotateY(9deg) rotateX(-3deg); } }
+@keyframes respire { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.015); } }
+
+.monte { opacity: 0; animation: monte .7s ease-out forwards; }
+.monte.d1 { animation-delay: .15s; } .monte.d2 { animation-delay: .3s; } .monte.d3 { animation-delay: .45s; }
+.revele { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+.revele.visible { opacity: 1; transform: none; }
+
+/* Tournesol en 3D : perspective + inclinaison pilotée par le pointeur (ou oscillation douce sur téléphone). */
+.fleur-3d { perspective: 900px; }
+.fleur-3d__inclinaison { transform-style: preserve-3d; will-change: transform; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .15s ease-out; }
+.fleur-3d--auto .fleur-3d__inclinaison { animation: oscille 9s ease-in-out infinite; transition: none; }
+#tournesol .bob { animation: flotte 1.2s ease-in-out infinite; }
+#tournesol .aile { transform-box: fill-box; transform-origin: 10% 100%; animation: bat .075s linear infinite alternate; }
+#tournesol .respire { transform-box: fill-box; transform-origin: center; animation: respire 6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+    .monte, .revele { opacity: 1; transform: none; animation: none; transition: none; }
+    #tournesol *, .fleur-3d__inclinaison { animation: none !important; }
+}

@@ -1,0 +1,39 @@
+<?php
+
+namespace Tests\Feature\Auth;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class RegistrationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_registration_screen_can_be_rendered(): void
+    {
+        $response = $this->get('/register');
+
+        $response->assertStatus(200);
+    }
+
+    public function test_new_users_can_register(): void
+    {
+        $response = $this->post('/register', [
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'password' => 'Motdepasse2026',
+            'password_confirmation' => 'Motdepasse2026',
+            'exploitation_nom' => 'Rucher du test',
+            'localisation' => 'Antsirabe',
+            'type' => 'familiale',
+            // Une tentative d'élévation de privilèges est ignorée.
+            'role' => 'administrateur',
+        ]);
+
+        $this->assertAuthenticated();
+        $response->assertRedirect(route('dashboard', absolute: false));
+        $user = auth()->user();
+        $this->assertTrue($user->isResponsable());
+        $this->assertSame('Rucher du test', $user->exploitation->nom);
+    }
+}
